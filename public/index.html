@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Tracker - Premium Career Dashboard</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+        <h1>Career<span>Path</span></h1>
+      </div>
+      <button class="btn btn-primary" id="btn-add-job">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-inline">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Track New Job
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Dashboard -->
+  <main class="app-container">
+    <!-- Filter bar -->
+    <section class="filter-bar glass">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="search-input" placeholder="Search by position, company, or source...">
+      </div>
+      <div class="filter-groups">
+        <label for="status-filter" class="sr-only">Filter by Status</label>
+        <select id="status-filter" class="filter-select">
+          <option value="all">All Statuses</option>
+          <option value="Interested">Interested</option>
+          <option value="Applied">Applied</option>
+          <option value="Interviewing">Interviewing</option>
+          <option value="Offer Received">Offer Received</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Expired">Expired</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Stats summary widgets -->
+    <section class="stats-grid">
+      <div class="stat-card glass" data-status="Applied">
+        <div class="stat-value" id="stat-applied">0</div>
+        <div class="stat-label">Applied</div>
+      </div>
+      <div class="stat-card glass" data-status="Interviewing">
+        <div class="stat-value" id="stat-interviewing">0</div>
+        <div class="stat-label">Interviewing</div>
+      </div>
+      <div class="stat-card glass" data-status="Offer Received">
+        <div class="stat-value" id="stat-offers">0</div>
+        <div class="stat-label">Offers</div>
+      </div>
+      <div class="stat-card glass" data-status="all">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">Total Processes</div>
+      </div>
+    </section>
+
+    <!-- Jobs display Table -->
+    <section class="table-responsive glass">
+      <table class="job-table">
+        <thead>
+          <tr>
+            <th>Position Name</th>
+            <th>Company</th>
+            <th>Source</th>
+            <th>Status</th>
+            <th>Applied</th>
+            <th>Expires</th>
+            <th>General Feedback</th>
+            <th class="actions-header">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="jobs-container">
+          <!-- Dynamic Job Rows will be injected here -->
+          <tr>
+            <td colspan="8" class="no-data-cell">
+              <div class="no-data">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="no-data-icon">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+                <p>No job applications tracked yet. Click "Track New Job" to get started!</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- Add/Edit Job Modal -->
+  <div id="job-modal" class="modal-overlay">
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h2 id="job-modal-title">Track New Position</h2>
+        <button class="btn-close" id="job-modal-close">&times;</button>
+      </div>
+      <form id="job-form" class="modal-form">
+        <input type="hidden" id="job-id">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="job-position">Position Name *</label>
+            <input type="text" id="job-position" required placeholder="e.g. Senior Frontend Developer">
+          </div>
+          <div class="form-group">
+            <label for="job-company">Company *</label>
+            <input type="text" id="job-company" required placeholder="e.g. Google">
+          </div>
+          <div class="form-group">
+            <label for="job-source">Source / Job Board</label>
+            <input type="text" id="job-source" placeholder="e.g. LinkedIn, Getonbrd">
+          </div>
+          <div class="form-group">
+            <label for="job-status">Process Status</label>
+            <select id="job-status">
+              <option value="Interested">Interested</option>
+              <option value="Applied">Applied</option>
+              <option value="Interviewing">Interviewing</option>
+              <option value="Offer Received">Offer Received</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Expired">Expired</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="job-app-date">Application Date</label>
+            <input type="date" id="job-app-date">
+          </div>
+          <div class="form-group">
+            <label for="job-exp-date">Expiration Date</label>
+            <input type="date" id="job-exp-date">
+          </div>
+        </div>
+        <div class="form-group full-width">
+          <label for="job-feedback">Process Feedback / Notes</label>
+          <textarea id="job-feedback" rows="4" placeholder="General thoughts, interview impressions, or summary of the process..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="job-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="job-modal-submit">Save Job</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Step Modal -->
+  <div id="step-modal" class="modal-overlay">
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h2 id="step-modal-title">Add Step to Process</h2>
+        <button class="btn-close" id="step-modal-close">&times;</button>
+      </div>
+      <form id="step-form" class="modal-form">
+        <input type="hidden" id="step-job-id">
+        <input type="hidden" id="step-id">
+        <div class="form-group">
+          <label for="step-name">Step Name *</label>
+          <input type="text" id="step-name" required placeholder="e.g. Technical Challenge, HR Interview">
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="step-status">Status</label>
+            <select id="step-status">
+              <option value="Pending">Pending</option>
+              <option value="Passed">Passed</option>
+              <option value="Failed">Failed</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="step-date">Date</label>
+            <input type="date" id="step-date">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="step-feedback">Feedback / Notes for this Step</label>
+          <textarea id="step-feedback" rows="3" placeholder="Write feedback, notes or preparations for this specific step..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="step-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="step-modal-submit">Save Step</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Steps View Modal (Pipeline list) -->
+  <div id="steps-view-modal" class="modal-overlay">
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h2 id="steps-view-modal-title">Job Process Pipeline</h2>
+        <button class="btn-close" id="steps-view-close">&times;</button>
+      </div>
+      <div class="steps-view-body">
+        <div class="steps-view-job-info" style="margin-bottom: 1.5rem;">
+          <h3 id="steps-view-job-title" style="font-family: var(--font-title); font-size: 1.3rem; margin-bottom: 0.25rem;">Position Name</h3>
+          <p id="steps-view-job-company" style="color: var(--accent-cyan); font-size: 0.95rem;">Company Name</p>
+        </div>
+        <div class="steps-section">
+          <div class="steps-header">
+            <h4>Pipeline Steps</h4>
+            <button class="btn btn-primary" id="btn-add-step-from-view" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-inline">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Add Step
+            </button>
+          </div>
+          <div id="steps-timeline-container" style="max-height: 50vh; overflow-y: auto; padding-right: 0.5rem;">
+            <!-- Timelines will be dynamically rendered here -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="steps-view-close-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

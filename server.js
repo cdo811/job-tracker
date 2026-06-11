@@ -68,6 +68,18 @@ const server = http.createServer(async (req, res) => {
   try {
     // API Routes
     if (pathname.startsWith('/api/')) {
+      // GET /api/readme - Serve the README.md content
+      if (pathname === '/api/readme' && method === 'GET') {
+        const readmePath = path.join(__dirname, 'README.md');
+        fs.readFile(readmePath, 'utf8', (err, content) => {
+          if (err) {
+            return sendJSON(res, 500, { error: 'Failed to read README.md' });
+          }
+          return sendJSON(res, 200, { content });
+        });
+        return;
+      }
+
       // GET /api/jobs - List all jobs along with steps
       if (pathname === '/api/jobs' && method === 'GET') {
         const jobs = db.getJobs();

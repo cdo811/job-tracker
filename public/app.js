@@ -24,6 +24,9 @@ const stepsTimelineContainer = document.getElementById('steps-timeline-container
 const stepsViewJobTitle = document.getElementById('steps-view-job-title');
 const stepsViewJobCompany = document.getElementById('steps-view-job-company');
 
+const readmeModal = document.getElementById('readme-modal');
+const readmeContent = document.getElementById('readme-content');
+
 // Initialize application
 document.addEventListener('DOMContentLoaded', () => {
   fetchJobs();
@@ -59,6 +62,10 @@ function setupEventListeners() {
   document.getElementById('steps-view-close').addEventListener('click', closeStepsViewModal);
   document.getElementById('steps-view-close-btn').addEventListener('click', closeStepsViewModal);
 
+  document.getElementById('btn-view-readme').addEventListener('click', openReadmeModal);
+  document.getElementById('readme-modal-close').addEventListener('click', closeReadmeModal);
+  document.getElementById('readme-modal-close-btn').addEventListener('click', closeReadmeModal);
+
   document.getElementById('btn-add-step-from-view').addEventListener('click', () => {
     if (activeJobIdForSteps) {
       openStepModal(activeJobIdForSteps);
@@ -81,6 +88,7 @@ function setupEventListeners() {
     if (e.target === jobModal) closeJobModal();
     if (e.target === stepModal) closeStepModal();
     if (e.target === stepsViewModal) closeStepsViewModal();
+    if (e.target === readmeModal) closeReadmeModal();
   });
 }
 
@@ -619,4 +627,94 @@ function escapeHTML(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
+}
+
+// System Guide (Readme) Modal functions
+async function openReadmeModal() {
+  readmeModal.classList.add('active');
+  try {
+    readmeContent.innerHTML = `<p style="text-align: center; color: var(--text-secondary); margin: 2rem 0;">Loading system guide...</p>`;
+    const response = await fetch('/api/readme');
+    if (!response.ok) throw new Error('Failed to load README.md');
+    const data = await response.json();
+    readmeContent.innerHTML = renderMarkdownToHTML(data.content);
+  } catch (err) {
+    readmeContent.innerHTML = `<p style="color: var(--accent-red); text-align: center; padding: 2rem 0;">Error loading guide: ${escapeHTML(err.message)}</p>`;
+  }
+}
+
+function closeReadmeModal() {
+  readmeModal.classList.remove('active');
+}
+
+// Safe, style-aware markdown parser for premium rendering
+function renderMarkdownToHTML(md) {
+  if (!md) return '';
+  
+  // Escaping all HTML content first for safety
+  let html = escapeHTML(md);
+  
+  // Replace code blocks first to protect code characters
+  html = html.replace(/```([\s\S]*?)```/g, (match, code) => {
+    // Unescape html-escaped characters specifically inside the pre blocks
+    const unescapedCode = code
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#039;/g, "'");
+    return `<pre style="background: rgba(0, 0, 0, 0.3); padding: 1.25rem; border-radius: 10px; border: 1px solid var(--glass-border); overflow-x: auto; font-family: monospace; font-size: 0.85rem; margin: 1rem 0; box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);"><code style="color: var(--accent-cyan);">${escapeHTML(unescapedCode)}</code></pre>`;
+  });
+
+  // Convert headers (headings)
+  html = html.replace(/^### (.*$)/gim, '<h3 style="font-family: var(--font-title); font-weight: 600; font-size: 1.1rem; color: #fff; margin: 1.5rem 0 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.25rem;">$1</h3>');
+  html = html.replace(/^## (.*$)/gim, '<h2 style="font-family: var(--font-title); font-weight: 700; font-size: 1.35rem; color: var(--accent-cyan); margin: 2rem 0 1rem 0; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem;">$1</h2>');
+  html = html.replace(/^# (.*$)/gim, '<h1 style="font-family: var(--font-title); font-weight: 800; font-size: 1.65rem; color: #fff; margin: 0 0 1.5rem 0; background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.75rem;">$1</h1>');
+
+  // Convert Bold text (**text**)
+  html = html.replace(/\*\*(.*?)\*\*/g, '<strong style="color: #fff; font-weight: 600;">$1</strong>');
+
+  // Convert Inline code (`code`)
+  html = html.replace(/`(.*?)`/g, '<code style="background: rgba(255, 255, 255, 0.08); padding: 0.2rem 0.4rem; border-radius: 4px; color: #c084fc; font-family: monospace; font-size: 0.85rem;">$1</code>');
+
+  // Convert Horizontal rules
+  html = html.replace(/^---$/gim, '<hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 1.75rem 0;">');
+
+  // Parse lines to handle bullet lists
+  let lines = html.split('\n');
+  let inList = false;
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i].trim();
+    if (line.startsWith('- ')) {
+      let content = line.substring(2);
+      if (!inList) {
+        lines[i] = `<ul style="list-style-type: none; padding-left: 0; margin-top: 0.5rem; margin-bottom: 1rem;">\n<li style="position: relative; padding-left: 1.25rem; margin-bottom: 0.5rem; color: var(--text-secondary);"><span style="position: absolute; left: 0; top: 0.5rem; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-cyan);"></span>${content}</li>`;
+        inList = true;
+      } else {
+        lines[i] = `<li style="position: relative; padding-left: 1.25rem; margin-bottom: 0.5rem; color: var(--text-secondary);"><span style="position: absolute; left: 0; top: 0.5rem; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-cyan);"></span>${content}</li>`;
+      }
+    } else {
+      if (inList) {
+        lines[i] = '</ul>\n' + lines[i];
+        inList = false;
+      }
+    }
+  }
+  if (inList) {
+    lines.push('</ul>');
+  }
+  html = lines.join('\n');
+
+  // Parse paragraphs by grouping non-structural double linebreaks
+  html = html.split('\n\n').map(p => {
+    const trimmed = p.trim();
+    if (!trimmed) return '';
+    // Skip wrapping block elements in paragraphs
+    if (trimmed.startsWith('<h') || trimmed.startsWith('<pre') || trimmed.startsWith('<ul') || trimmed.startsWith('<hr') || trimmed.startsWith('</ul')) {
+      return p;
+    }
+    return `<p style="margin-bottom: 1.25rem; color: var(--text-secondary);">${p}</p>`;
+  }).join('\n');
+
+  return html;
 }

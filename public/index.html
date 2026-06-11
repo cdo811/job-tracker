@@ -23,13 +23,22 @@
         </svg>
         <h1>Career<span>Path</span></h1>
       </div>
-      <button class="btn btn-primary" id="btn-add-job">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-inline">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-        Track New Job
-      </button>
+      <div class="header-actions" style="display: flex; gap: 1rem;">
+        <button class="btn btn-secondary" id="btn-view-readme" style="background: rgba(255, 255, 255, 0.05);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-inline" style="color: var(--accent-cyan);">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          System Guide
+        </button>
+        <button class="btn btn-primary" id="btn-add-job">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-inline">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Track New Job
+        </button>
+      </div>
     </div>
   </header>
 
@@ -236,6 +245,22 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" id="steps-view-close-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Readme View Modal -->
+  <div id="readme-modal" class="modal-overlay">
+    <div class="modal-content glass" style="max-width: 800px;">
+      <div class="modal-header">
+        <h2 style="font-family: var(--font-title); font-weight: 700;">CareerPath System Guide</h2>
+        <button class="btn-close" id="readme-modal-close">&times;</button>
+      </div>
+      <div class="readme-modal-body" id="readme-content" style="max-height: 70vh; overflow-y: auto; padding-right: 0.5rem; line-height: 1.7; font-size: 0.95rem;">
+        <p style="text-align: center; color: var(--text-secondary); margin: 2rem 0;">Loading system guide...</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="readme-modal-close-btn">Close</button>
       </div>
     </div>
   </div>

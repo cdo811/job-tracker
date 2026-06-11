@@ -45,10 +45,12 @@ job-tracker/
 ├── database.js          # SQLite Database configuration & synchronous operations
 ├── jobs.sqlite          # SQLite database storage file (auto-generated)
 ├── package.json         # Project manifests and startup scripts
-├── server.js            # Node.js server routing static files & API requests
+├── routes.js            # Backend REST API router and route controller
+├── server.js            # Node.js server starting point and static file server
 └── public/              # Client-side files
+    ├── api.js           # Encapsulated frontend API client layer
     ├── app.css          # Core styles, glassmorphic effects, and transitions
-    ├── app.js           # Client state management, API integration, and rendering
+    ├── app.js           # Client UI state management, chart renderer, and events
     └── index.html       # Single Page Application main entry point
 ```
 
@@ -103,6 +105,44 @@ The backend exposes a RESTful JSON API under the `/api` namespace:
 - `POST /api/steps` - Adds a new pipeline step to a job.
 - `PUT /api/steps/:id` - Updates a pipeline step's details.
 - `DELETE /api/steps/:id` - Deletes a pipeline step.
+
+---
+
+## 💻 Code Architecture & Modular Design
+
+To maintain a clean separation of concerns, CareerPath uses a modularized codebase splitting logic into distinct presentation, service, and routing files:
+
+### 📡 Client-Side: `public/api.js`
+All interactions with the backend routes are encapsulated inside the `ApiClient` namespace. This keeps the application UI presentation layer (`app.js`) decoupled from HTTP communication details.
+
+Example Usage:
+```javascript
+// Fetch all job data
+const jobs = await ApiClient.getJobs();
+
+// Save new job application details
+await ApiClient.saveJob({
+  position_name: 'Staff Engineer',
+  company: 'CareerPath LLC',
+  status: 'Interested'
+});
+```
+
+### 🔀 Server-Side: `routes.js`
+All backend routing and endpoint controllers are housed in `routes.js`. The entry-point `server.js` simply handles the HTTP listener and serves static client-side files, passing `/api` requests to the route controller.
+
+Example Integration in `server.js`:
+```javascript
+const { handleAPIRoute } = require('./routes');
+
+const server = http.createServer(async (req, res) => {
+  // Pass matching requests to the route controller
+  const apiHandled = await handleAPIRoute(req, res, pathname, method);
+  if (apiHandled) return;
+  
+  // Otherwise, serve static files...
+});
+```
 
 ---
 

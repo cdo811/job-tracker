@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="app.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 </head>
 <body>
   <!-- Header / Navigation -->
@@ -56,57 +58,57 @@
       </div>
     </section>
 
-    <!-- Stats summary widgets -->
-    <section class="stats-grid">
-      <div class="stat-card glass" data-status="Applied">
-        <div class="stat-value" id="stat-applied">0</div>
-        <div class="stat-label">Applied</div>
-      </div>
-      <div class="stat-card glass" data-status="Interviewing">
-        <div class="stat-value" id="stat-interviewing">0</div>
-        <div class="stat-label">Interviewing</div>
-      </div>
-      <div class="stat-card glass" data-status="Offer Received">
-        <div class="stat-value" id="stat-offers">0</div>
-        <div class="stat-label">Offers</div>
-      </div>
-      <div class="stat-card glass" data-status="all">
-        <div class="stat-value" id="stat-total">0</div>
-        <div class="stat-label">Total Processes</div>
-      </div>
-    </section>
+    <div class="dashboard-content">
+      <!-- Jobs display Table -->
+      <section class="table-responsive glass">
+        <table class="job-table">
+          <thead>
+            <tr>
+              <th>Position Name</th>
+              <th>Company</th>
+              <th>Source</th>
+              <th>Status</th>
+              <th>Applied</th>
+              <th>Expires</th>
+              <th>Expires In</th>
+              <th>General Feedback</th>
+              <th class="actions-header">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="jobs-container">
+            <!-- Dynamic Job Rows will be injected here -->
+            <tr>
+              <td colspan="9" class="no-data-cell">
+                <div class="no-data">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="no-data-icon">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                  </svg>
+                  <p>No job applications tracked yet. Click "Track New Job" to get started!</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
 
-    <!-- Jobs display Table -->
-    <section class="table-responsive glass">
-      <table class="job-table">
-        <thead>
-          <tr>
-            <th>Position Name</th>
-            <th>Company</th>
-            <th>Source</th>
-            <th>Status</th>
-            <th>Applied</th>
-            <th>Expires</th>
-            <th>General Feedback</th>
-            <th class="actions-header">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="jobs-container">
-          <!-- Dynamic Job Rows will be injected here -->
-          <tr>
-            <td colspan="8" class="no-data-cell">
-              <div class="no-data">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="no-data-icon">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="8" y1="12" x2="16" y2="12"></line>
-                </svg>
-                <p>No job applications tracked yet. Click "Track New Job" to get started!</p>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
+      <!-- Sidebar containing Total Processes Card and Pie Chart Card -->
+      <div class="dashboard-sidebar">
+        <!-- Total Processes Card -->
+        <div class="stat-card glass">
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">Total Processes</div>
+        </div>
+
+        <!-- Pie Chart Card -->
+        <section class="chart-card glass">
+          <h3>Status Distribution</h3>
+          <div class="chart-wrapper">
+            <canvas id="statusChart"></canvas>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
 
   <!-- Add/Edit Job Modal -->

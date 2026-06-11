@@ -8,11 +8,6 @@ let activeJobIdForSteps = null;
 const jobsContainer = document.getElementById('jobs-container');
 const searchInput = document.getElementById('search-input');
 const statusFilter = document.getElementById('status-filter');
-
-// Stats DOM Elements
-const statApplied = document.getElementById('stat-applied');
-const statInterviewing = document.getElementById('stat-interviewing');
-const statOffers = document.getElementById('stat-offers');
 const statTotal = document.getElementById('stat-total');
 
 // Modals DOM Elements
@@ -48,15 +43,7 @@ function setupEventListeners() {
     renderJobs();
   });
 
-  // Stats Card Quick Filter
-  document.querySelectorAll('.stat-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const status = card.getAttribute('data-status');
-      statusFilter.value = status;
-      activeFilter = status;
-      renderJobs();
-    });
-  });
+
 
   // Job Modal Trigger
   document.getElementById('btn-add-job').addEventListener('click', () => {
@@ -97,30 +84,159 @@ function setupEventListeners() {
   });
 }
 
+// Chart.js instance variable
+let statusChart = null;
+
+// Chart status color configuration
+const statusColors = {
+  'Interested': { bg: 'rgba(148, 163, 184, 0.7)', border: '#94a3b8' },
+  'Applied': { bg: 'rgba(59, 130, 246, 0.7)', border: '#3b82f6' },
+  'Interviewing': { bg: 'rgba(139, 92, 246, 0.7)', border: '#8b5cf6' },
+  'Offer Received': { bg: 'rgba(16, 185, 129, 0.7)', border: '#10b981' },
+  'Rejected': { bg: 'rgba(239, 68, 68, 0.7)', border: '#ef4444' },
+  'Expired': { bg: 'rgba(245, 158, 11, 0.7)', border: '#f59e0b' }
+};
+
 // API Functions
 async function fetchJobs() {
   try {
     const res = await fetch('/api/jobs');
     if (!res.ok) throw new Error('Failed to fetch jobs');
     jobsState = await res.json();
-    calculateStats();
+    updateChart();
     renderJobs();
   } catch (err) {
     console.error('Error fetching jobs:', err);
   }
 }
 
-// Stats Calculation
-function calculateStats() {
-  const total = jobsState.length;
-  const applied = jobsState.filter(j => j.status === 'Applied').length;
-  const interviewing = jobsState.filter(j => j.status === 'Interviewing').length;
-  const offers = jobsState.filter(j => j.status === 'Offer Received').length;
+// Register Chart.js DataLabels plugin
+Chart.register(ChartDataLabels);
 
-  statTotal.textContent = total;
-  statApplied.textContent = applied;
-  statInterviewing.textContent = interviewing;
-  statOffers.textContent = offers;
+// Stats Breakdown Pie Chart Update
+function updateChart() {
+  const total = jobsState.length;
+  if (statTotal) {
+    statTotal.textContent = total;
+  }
+
+  const counts = {};
+  jobsState.forEach(job => {
+    counts[job.status] = (counts[job.status] || 0) + 1;
+  });
+
+  const labels = [];
+  const data = [];
+  const backgroundColor = [];
+  const borderColor = [];
+
+  Object.keys(statusColors).forEach(status => {
+    const count = counts[status] || 0;
+    if (count > 0) {
+      labels.push(status);
+      data.push(count);
+      backgroundColor.push(statusColors[status].bg);
+      borderColor.push(statusColors[status].border);
+    }
+  });
+
+  const ctx = document.getElementById('statusChart').getContext('2d');
+  
+  if (statusChart) {
+    statusChart.destroy();
+  }
+
+  if (data.length === 0) {
+    document.getElementById('statusChart').style.display = 'none';
+    let placeholder = document.getElementById('chart-placeholder');
+    if (!placeholder) {
+      placeholder = document.createElement('div');
+      placeholder.id = 'chart-placeholder';
+      placeholder.className = 'text-muted';
+      placeholder.style.cssText = 'display: flex; align-items: center; justify-content: center; height: 100%; font-style: italic;';
+      placeholder.textContent = 'No data available';
+      document.querySelector('.chart-wrapper').appendChild(placeholder);
+    }
+    placeholder.style.display = 'flex';
+    return;
+  }
+
+  const placeholder = document.getElementById('chart-placeholder');
+  if (placeholder) {
+    placeholder.style.display = 'none';
+  }
+  document.getElementById('statusChart').style.display = 'block';
+
+  statusChart = new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: backgroundColor,
+        borderColor: borderColor,
+        borderWidth: 1.5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            color: '#94a3b8',
+            font: {
+              family: 'Outfit, Inter, sans-serif',
+              size: 11
+            },
+            padding: 15,
+            usePointStyle: true,
+            pointStyle: 'circle'
+          }
+        },
+        tooltip: {
+          backgroundColor: '#12162b',
+          titleColor: '#fff',
+          bodyColor: '#94a3b8',
+          borderColor: 'rgba(255, 255, 255, 0.08)',
+          borderWidth: 1,
+          padding: 10,
+          displayColors: true,
+          boxWidth: 8,
+          boxHeight: 8,
+          usePointStyle: true,
+          callbacks: {
+            label: function(context) {
+              const label = context.label || '';
+              const value = context.raw || 0;
+              const total = context.dataset.data.reduce((a, b) => a + b, 0);
+              const percentage = Math.round((value / total) * 100);
+              return ` ${label}: ${value} (${percentage}%)`;
+            }
+          }
+        },
+        datalabels: {
+          color: '#fff',
+          font: {
+            family: 'Outfit, Inter, sans-serif',
+            weight: 'bold',
+            size: 11
+          },
+          formatter: (value, ctx) => {
+            const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+            const percentage = Math.round((value / total) * 100);
+            return `${value}\n(${percentage}%)`;
+          },
+          textAlign: 'center',
+          anchor: 'center',
+          align: 'center',
+          textShadowColor: 'rgba(10, 13, 26, 0.9)',
+          textShadowBlur: 5
+        }
+      }
+    }
+  });
 }
 
 // Open/Close Modals
@@ -318,6 +434,33 @@ const formatDate = (dateStr) => {
   return dateStr;
 };
 
+// Calculate and format expiration time remaining
+const formatExpirationRemaining = (dateStr) => {
+  if (!dateStr) return `<span class="text-muted">-</span>`;
+  
+  // Calculate difference based on midnight local time of both dates
+  const expDate = new Date(dateStr + 'T00:00:00');
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  expDate.setHours(0, 0, 0, 0);
+  
+  const diffTime = expDate - today;
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  
+  if (diffDays < 0) {
+    const absDays = Math.abs(diffDays);
+    return `<span class="expires-expired">${absDays} ${absDays === 1 ? 'day' : 'days'} ago</span>`;
+  } else if (diffDays === 0) {
+    return `<span class="expires-today">Today</span>`;
+  } else if (diffDays === 1) {
+    return `<span class="expires-soon">1 day left</span>`;
+  } else if (diffDays <= 5) {
+    return `<span class="expires-soon">${diffDays} days left</span>`;
+  } else {
+    return `<span class="expires-safe">${diffDays} days left</span>`;
+  }
+};
+
 // Render Pipeline Timeline Steps inside steps-view-modal
 function renderStepsTimeline(job) {
   stepsTimelineContainer.innerHTML = '';
@@ -396,7 +539,7 @@ function renderJobs() {
   if (filteredJobs.length === 0) {
     jobsContainer.innerHTML = `
       <tr>
-        <td colspan="8" class="no-data-cell">
+        <td colspan="9" class="no-data-cell">
           <div class="no-data">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="no-data-icon">
               <circle cx="12" cy="12" r="10"></circle>
@@ -434,6 +577,7 @@ function renderJobs() {
       <td><span class="badge badge-${job.status.toLowerCase().replace(' ', '')}">${job.status}</span></td>
       <td>${formatDate(job.application_date)}</td>
       <td>${formatDate(job.expiration_date)}</td>
+      <td>${formatExpirationRemaining(job.expiration_date)}</td>
       <td>${feedbackHTML}</td>
       <td class="actions-td">
         <div class="actions-wrapper">

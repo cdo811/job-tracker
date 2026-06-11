@@ -108,9 +108,7 @@ const statusColors = {
 // API Functions
 async function fetchJobs() {
   try {
-    const res = await fetch('/api/jobs');
-    if (!res.ok) throw new Error('Failed to fetch jobs');
-    jobsState = await res.json();
+    jobsState = await ApiClient.getJobs();
     updateChart();
     renderJobs();
   } catch (err) {
@@ -338,21 +336,7 @@ async function handleJobSubmit(e) {
   };
 
   try {
-    let url = '/api/jobs';
-    let method = 'POST';
-    if (id) {
-      url = `/api/jobs/${id}`;
-      method = 'PUT';
-    }
-
-    const res = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-
-    if (!res.ok) throw new Error('Failed to save job');
-    
+    await ApiClient.saveJob(payload, id || null);
     closeJobModal();
     fetchJobs();
   } catch (err) {
@@ -373,21 +357,7 @@ async function handleStepSubmit(e) {
   };
 
   try {
-    let url = '/api/steps';
-    let method = 'POST';
-    if (id) {
-      url = `/api/steps/${id}`;
-      method = 'PUT';
-    }
-
-    const res = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-
-    if (!res.ok) throw new Error('Failed to save step');
-
+    await ApiClient.saveStep(payload, id || null);
     closeStepModal();
     fetchJobs();
     
@@ -406,8 +376,7 @@ async function handleStepSubmit(e) {
 async function deleteJob(id) {
   if (!confirm('Are you sure you want to delete this job application and all its steps?')) return;
   try {
-    const res = await fetch(`/api/jobs/${id}`, { method: 'DELETE' });
-    if (!res.ok) throw new Error('Failed to delete job');
+    await ApiClient.deleteJob(id);
     fetchJobs();
   } catch (err) {
     alert(err.message);
@@ -417,8 +386,7 @@ async function deleteJob(id) {
 async function deleteStep(jobId, stepId) {
   if (!confirm('Are you sure you want to delete this process step?')) return;
   try {
-    const res = await fetch(`/api/steps/${stepId}`, { method: 'DELETE' });
-    if (!res.ok) throw new Error('Failed to delete step');
+    await ApiClient.deleteStep(stepId);
     fetchJobs();
     
     // Refresh timeline list modal
@@ -634,10 +602,8 @@ async function openReadmeModal() {
   readmeModal.classList.add('active');
   try {
     readmeContent.innerHTML = `<p style="text-align: center; color: var(--text-secondary); margin: 2rem 0;">Loading system guide...</p>`;
-    const response = await fetch('/api/readme');
-    if (!response.ok) throw new Error('Failed to load README.md');
-    const data = await response.json();
-    readmeContent.innerHTML = renderMarkdownToHTML(data.content);
+    const readmeText = await ApiClient.getReadme();
+    readmeContent.innerHTML = renderMarkdownToHTML(readmeText);
   } catch (err) {
     readmeContent.innerHTML = `<p style="color: var(--accent-red); text-align: center; padding: 2rem 0;">Error loading guide: ${escapeHTML(err.message)}</p>`;
   }

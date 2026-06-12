@@ -8,6 +8,17 @@ CareerPath is a modern, high-performance, and visually stunning local web applic
 
 - **Premium Interface**: A modern, glassmorphic dark-mode UI designed for high readability and premium feel.
 - **Job Tracker Grid**: Easily track job title, company name, referral/job board source, application date, and expiration details.
+- **Interactive Column Sorting**:
+  - Click on column headers (e.g. Position Name, Company, Applied, Expires, Feedback) to sort items in ascending or descending mode instantly.
+  - Active headers display rotated SVG sort indicators.
+  - Empty or null values (like blank feedback or missing dates) are automatically pinned to the bottom of the list in both sorting directions.
+- **Dashboard Tab Navigation**:
+  - **Applications**: Main tracking table, search, filters, and status distribution pie chart.
+  - **Summary**: Grouped view compiling total job counts and status breakdowns for key dimensions.
+- **Summary Grouping & Drill-Downs**:
+  - Toggle summary groupings between **Company** and **Source** via a dropdown selector.
+  - Click "View Jobs" on a summary card to drill down: dynamically switches to the Applications tab and pre-fills the search filter.
+  - Automatically cleanses data by consolidating whitespace and case-insensitive duplicates (e.g. merging `GetonBoard` and `GetOnBoard`, or `LinkedIn` and `Linkedin`) into single rows with summed totals.
 - **Dynamic Application Expiration Counter**:
   - Automatically calculates default job posting expiration dates (14 days from application).
   - Dynamically displays time remaining (e.g., `5 days left`, `Expired 2 days ago`, `Today`).
@@ -21,6 +32,7 @@ CareerPath is a modern, high-performance, and visually stunning local web applic
 - **Search & Filter Systems**:
   - Instant text-search against positions, companies, or application sources.
   - Dropdown filter to narrow down by active status (`Interested`, `Applied`, `Interviewing`, `Offer Received`, `Rejected`, `Expired`).
+
 
 ---
 

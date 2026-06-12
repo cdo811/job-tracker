@@ -3,6 +3,8 @@ let jobsState = [];
 let activeFilter = 'all';
 let searchQuery = '';
 let activeJobIdForSteps = null;
+let currentSortColumn = null;
+let currentSortDirection = 'asc';
 
 // DOM Elements
 const jobsContainer = document.getElementById('jobs-container');
@@ -44,6 +46,28 @@ function setupEventListeners() {
   statusFilter.addEventListener('change', (e) => {
     activeFilter = e.target.value;
     renderJobs();
+  });
+
+  // Table column sorting headers
+  const headers = document.querySelectorAll('.job-table th.sortable-header');
+  headers.forEach(header => {
+    header.addEventListener('click', () => {
+      const col = header.getAttribute('data-sort');
+      if (currentSortColumn === col) {
+        currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSortColumn = col;
+        currentSortDirection = 'asc';
+      }
+      
+      // Update UI classes on header cells
+      headers.forEach(h => {
+        h.classList.remove('asc', 'desc');
+      });
+      header.classList.add(currentSortDirection);
+      
+      renderJobs();
+    });
   });
 
 
@@ -511,6 +535,55 @@ function renderJobs() {
       (job.source && job.source.toLowerCase().includes(searchQuery));
     return matchesStatus && matchesSearch;
   });
+
+  // Sort jobs if a sort column is set
+  if (currentSortColumn) {
+    filteredJobs.sort((a, b) => {
+      let valA, valB;
+      
+      switch (currentSortColumn) {
+        case 'position_name':
+          valA = a.position_name.toLowerCase();
+          valB = b.position_name.toLowerCase();
+          break;
+        case 'company':
+          valA = a.company.toLowerCase();
+          valB = b.company.toLowerCase();
+          break;
+        case 'source':
+          valA = (a.source || '').toLowerCase();
+          valB = (b.source || '').toLowerCase();
+          break;
+        case 'status':
+          valA = a.status.toLowerCase();
+          valB = b.status.toLowerCase();
+          break;
+        case 'application_date':
+          valA = a.application_date || '';
+          valB = b.application_date || '';
+          break;
+        case 'expiration_date':
+        case 'expiration_days':
+          valA = a.expiration_date || '';
+          valB = b.expiration_date || '';
+          break;
+        case 'feedback':
+          valA = (a.feedback || '').toLowerCase();
+          valB = (b.feedback || '').toLowerCase();
+          break;
+        default:
+          return 0;
+      }
+      
+      // Pin empty values to the bottom regardless of sort direction
+      if (valA === '' && valB !== '') return 1;
+      if (valB === '' && valA !== '') return -1;
+      
+      if (valA < valB) return currentSortDirection === 'asc' ? -1 : 1;
+      if (valA > valB) return currentSortDirection === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }
 
   if (filteredJobs.length === 0) {
     jobsContainer.innerHTML = `

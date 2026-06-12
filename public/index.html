@@ -44,135 +44,200 @@
 
   <!-- Main Content Dashboard -->
   <main class="app-container">
-    <!-- Filter bar -->
-    <section class="filter-bar glass">
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+      <button class="tab-btn active" id="tab-applications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-inline" style="color: var(--accent-cyan);">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="9" y1="9" x2="15" y2="9"></line>
+          <line x1="9" y1="13" x2="15" y2="13"></line>
+          <line x1="9" y1="17" x2="11" y2="17"></line>
         </svg>
-        <input type="text" id="search-input" placeholder="Search by position, company, or source...">
+        Applications
+      </button>
+      <button class="tab-btn" id="tab-companies">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-inline" style="color: var(--accent-purple);">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        Summary
+      </button>
+    </div>
+
+    <!-- Applications tab content -->
+    <div id="applications-tab-view">
+      <!-- Filter bar -->
+      <section class="filter-bar glass">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="search-input" placeholder="Search by position, company, or source...">
+        </div>
+        <div class="filter-groups">
+          <label for="status-filter" class="sr-only">Filter by Status</label>
+          <select id="status-filter" class="filter-select">
+            <option value="all">All Statuses</option>
+            <option value="Interested">Interested</option>
+            <option value="Applied">Applied</option>
+            <option value="Interviewing">Interviewing</option>
+            <option value="Offer Received">Offer Received</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Expired">Expired</option>
+          </select>
+        </div>
+      </section>
+
+      <div class="dashboard-content">
+        <!-- Jobs display Table -->
+        <section class="table-responsive glass">
+          <table class="job-table">
+            <thead>
+              <tr>
+                <th class="sortable-header" data-sort="position_name">
+                  <div class="header-content">
+                    Position Name
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                  </div>
+                </th>
+                <th class="sortable-header" data-sort="company">
+                  <div class="header-content">
+                    Company
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                  </div>
+                </th>
+                <th class="sortable-header" data-sort="source">
+                  <div class="header-content">
+                    Source
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                  </div>
+                </th>
+                <th class="sortable-header" data-sort="status">
+                  <div class="header-content">
+                    Status
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                  </div>
+                </th>
+                <th class="sortable-header" data-sort="application_date">
+                  <div class="header-content">
+                    Applied
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                  </div>
+                </th>
+                <th class="sortable-header" data-sort="expiration_date">
+                  <div class="header-content">
+                    Expires
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                  </div>
+                </th>
+                <th class="sortable-header" data-sort="expiration_days">
+                  <div class="header-content">
+                    Expires In
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                  </div>
+                </th>
+                <th class="sortable-header" data-sort="feedback">
+                  <div class="header-content">
+                    General Feedback
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                  </div>
+                </th>
+                <th class="actions-header">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobs-container">
+              <!-- Dynamic Job Rows will be injected here -->
+              <tr>
+                <td colspan="9" class="no-data-cell">
+                  <div class="no-data">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="no-data-icon">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    <p>No job applications tracked yet. Click "Track New Job" to get started!</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Sidebar containing Total Processes Card and Pie Chart Card -->
+        <div class="dashboard-sidebar">
+          <!-- Total Processes Card -->
+          <div class="stat-card glass">
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">Total Processes</div>
+          </div>
+
+          <!-- Pie Chart Card -->
+          <section class="chart-card glass">
+            <h3>Status Distribution</h3>
+            <div class="chart-wrapper">
+              <canvas id="statusChart"></canvas>
+            </div>
+          </section>
+        </div>
       </div>
-      <div class="filter-groups">
-        <label for="status-filter" class="sr-only">Filter by Status</label>
-        <select id="status-filter" class="filter-select">
-          <option value="all">All Statuses</option>
-          <option value="Interested">Interested</option>
-          <option value="Applied">Applied</option>
-          <option value="Interviewing">Interviewing</option>
-          <option value="Offer Received">Offer Received</option>
-          <option value="Rejected">Rejected</option>
-          <option value="Expired">Expired</option>
+    </div>
+
+    <!-- Companies tab content -->
+    <div id="companies-tab-view" style="display: none;">
+      <!-- Group By Selector Control Bar -->
+      <div class="control-bar glass" style="margin-bottom: 1.5rem; padding: 1rem; display: flex; align-items: center; gap: 1rem;">
+        <label for="group-by-selector" style="font-family: var(--font-title); font-weight: 600; font-size: 0.9rem; color: var(--text-secondary);">Group By:</label>
+        <select id="group-by-selector" class="filter-select" style="padding: 0.5rem 1rem;">
+          <option value="company">Company</option>
+          <option value="source">Source</option>
         </select>
       </div>
-    </section>
 
-    <div class="dashboard-content">
-      <!-- Jobs display Table -->
       <section class="table-responsive glass">
-        <table class="job-table">
+        <table class="company-table">
           <thead>
             <tr>
-              <th class="sortable-header" data-sort="position_name">
+              <th class="company-sortable asc" data-sort="company_name">
                 <div class="header-content">
-                  Position Name
+                  <span id="group-column-title">Company</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
                     <path d="M6 9l6 6 6-6"></path>
                   </svg>
                 </div>
               </th>
-              <th class="sortable-header" data-sort="company">
+              <th class="company-sortable" data-sort="job_count">
                 <div class="header-content">
-                  Company
+                  Total Applications
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
                     <path d="M6 9l6 6 6-6"></path>
                   </svg>
                 </div>
               </th>
-              <th class="sortable-header" data-sort="source">
-                <div class="header-content">
-                  Source
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
-                    <path d="M6 9l6 6 6-6"></path>
-                  </svg>
-                </div>
-              </th>
-              <th class="sortable-header" data-sort="status">
-                <div class="header-content">
-                  Status
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
-                    <path d="M6 9l6 6 6-6"></path>
-                  </svg>
-                </div>
-              </th>
-              <th class="sortable-header" data-sort="application_date">
-                <div class="header-content">
-                  Applied
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
-                    <path d="M6 9l6 6 6-6"></path>
-                  </svg>
-                </div>
-              </th>
-              <th class="sortable-header" data-sort="expiration_date">
-                <div class="header-content">
-                  Expires
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
-                    <path d="M6 9l6 6 6-6"></path>
-                  </svg>
-                </div>
-              </th>
-              <th class="sortable-header" data-sort="expiration_days">
-                <div class="header-content">
-                  Expires In
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
-                    <path d="M6 9l6 6 6-6"></path>
-                  </svg>
-                </div>
-              </th>
-              <th class="sortable-header" data-sort="feedback">
-                <div class="header-content">
-                  General Feedback
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-sort">
-                    <path d="M6 9l6 6 6-6"></path>
-                  </svg>
-                </div>
-              </th>
+              <th>Status Breakdown</th>
               <th class="actions-header">Actions</th>
             </tr>
           </thead>
-          <tbody id="jobs-container">
-            <!-- Dynamic Job Rows will be injected here -->
-            <tr>
-              <td colspan="9" class="no-data-cell">
-                <div class="no-data">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="no-data-icon">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="8" y1="12" x2="16" y2="12"></line>
-                  </svg>
-                  <p>No job applications tracked yet. Click "Track New Job" to get started!</p>
-                </div>
-              </td>
-            </tr>
+          <tbody id="companies-container">
+            <!-- Dynamically populated company rows -->
           </tbody>
         </table>
       </section>
-
-      <!-- Sidebar containing Total Processes Card and Pie Chart Card -->
-      <div class="dashboard-sidebar">
-        <!-- Total Processes Card -->
-        <div class="stat-card glass">
-          <div class="stat-value" id="stat-total">0</div>
-          <div class="stat-label">Total Processes</div>
-        </div>
-
-        <!-- Pie Chart Card -->
-        <section class="chart-card glass">
-          <h3>Status Distribution</h3>
-          <div class="chart-wrapper">
-            <canvas id="statusChart"></canvas>
-          </div>
-        </section>
-      </div>
     </div>
   </main>
 

@@ -5,6 +5,10 @@ let searchQuery = '';
 let activeJobIdForSteps = null;
 let currentSortColumn = null;
 let currentSortDirection = 'asc';
+let activeTab = 'applications';
+let companySortColumn = 'company_name';
+let companySortDirection = 'asc';
+let currentGroupBy = 'company';
 
 // DOM Elements
 const jobsContainer = document.getElementById('jobs-container');
@@ -107,6 +111,38 @@ function setupEventListeners() {
     }
   });
 
+  // Tab navigation triggers
+  document.getElementById('tab-applications').addEventListener('click', () => switchTab('applications'));
+  document.getElementById('tab-companies').addEventListener('click', () => switchTab('companies'));
+
+  // Group By selector trigger
+  document.getElementById('group-by-selector').addEventListener('change', (e) => {
+    currentGroupBy = e.target.value;
+    renderCompanies();
+  });
+
+  // Table column sorting headers for companies
+  const companyHeaders = document.querySelectorAll('.company-table th.company-sortable');
+  companyHeaders.forEach(header => {
+    header.addEventListener('click', () => {
+      const col = header.getAttribute('data-sort');
+      if (companySortColumn === col) {
+        companySortDirection = companySortDirection === 'asc' ? 'desc' : 'asc';
+      } else {
+        companySortColumn = col;
+        companySortDirection = 'asc';
+      }
+      
+      // Update UI classes on company header cells
+      companyHeaders.forEach(h => {
+        h.classList.remove('asc', 'desc');
+      });
+      header.classList.add(companySortDirection);
+      
+      renderCompanies();
+    });
+  });
+
   // Close modals when clicking overlay
   window.addEventListener('click', (e) => {
     if (e.target === jobModal) closeJobModal();
@@ -135,6 +171,7 @@ async function fetchJobs() {
     jobsState = await ApiClient.getJobs();
     updateChart();
     renderJobs();
+    renderCompanies();
   } catch (err) {
     console.error('Error fetching jobs:', err);
   }
@@ -757,3 +794,163 @@ function renderMarkdownToHTML(md) {
 
   return html;
 }
+
+// Tab Switching Routines
+function switchTab(tabId) {
+  activeTab = tabId;
+  const tabApplications = document.getElementById('tab-applications');
+  const tabCompanies = document.getElementById('tab-companies');
+  const viewApplications = document.getElementById('applications-tab-view');
+  const viewCompanies = document.getElementById('companies-tab-view');
+  
+  if (tabId === 'applications') {
+    tabApplications.classList.add('active');
+    tabCompanies.classList.remove('active');
+    viewApplications.style.display = 'block';
+    viewCompanies.style.display = 'none';
+  } else if (tabId === 'companies') {
+    tabApplications.classList.remove('active');
+    tabCompanies.classList.add('active');
+    viewApplications.style.display = 'none';
+    viewCompanies.style.display = 'block';
+    
+    renderCompanies();
+  }
+}
+
+// Render company/source statistics grid
+function renderCompanies() {
+  const companiesContainer = document.getElementById('companies-container');
+  if (!companiesContainer) return;
+  
+  companiesContainer.innerHTML = '';
+
+  // Update header text based on grouping type
+  const columnTitle = document.getElementById('group-column-title');
+  if (columnTitle) {
+    columnTitle.textContent = currentGroupBy === 'company' ? 'Company' : 'Source';
+  }
+  
+  // Aggregate jobs based on group-by selection
+  const aggregationMap = {};
+  jobsState.forEach(job => {
+    let originalKey = currentGroupBy === 'company' ? (job.company || 'Unknown') : (job.source || 'Direct / Unknown');
+    let canonicalKey = originalKey.trim().toLowerCase();
+    
+    if (!aggregationMap[canonicalKey]) {
+      aggregationMap[canonicalKey] = {
+        name: originalKey, // Retain the first encountered case-sensitive name
+        total: 0,
+        statuses: {
+          'Interested': 0,
+          'Applied': 0,
+          'Interviewing': 0,
+          'Offer Received': 0,
+          'Rejected': 0,
+          'Expired': 0
+        }
+      };
+    }
+    aggregationMap[canonicalKey].total++;
+    if (aggregationMap[canonicalKey].statuses[job.status] !== undefined) {
+      aggregationMap[canonicalKey].statuses[job.status]++;
+    }
+  });
+  
+  const aggregationList = Object.values(aggregationMap);
+  
+  if (aggregationList.length === 0) {
+    companiesContainer.innerHTML = `
+      <tr>
+        <td colspan="4" class="no-data-cell">
+          <div class="no-data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="no-data-icon">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <p>No data found to aggregate.</p>
+          </div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  // Sorting aggregationList if a sort column is set
+  if (companySortColumn) {
+    aggregationList.sort((a, b) => {
+      let valA, valB;
+      if (companySortColumn === 'company_name') {
+        valA = a.name.toLowerCase();
+        valB = b.name.toLowerCase();
+      } else if (companySortColumn === 'job_count') {
+        valA = a.total;
+        valB = b.total;
+      }
+      
+      if (valA < valB) return companySortDirection === 'asc' ? -1 : 1;
+      if (valA > valB) return companySortDirection === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }
+  
+  aggregationList.forEach(item => {
+    const tr = document.createElement('tr');
+    
+    // Status breakdown badges
+    const statusBadges = Object.entries(item.statuses)
+      .filter(([status, count]) => count > 0)
+      .map(([status, count]) => {
+        const statusClass = status.toLowerCase().replace(' ', '');
+        return `<span class="badge badge-${statusClass}" style="margin-right: 0.4rem; margin-bottom: 0.2rem;">${count} ${status}</span>`;
+      }).join('');
+      
+    tr.innerHTML = `
+      <td style="font-weight: 600; color: #fff;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span class="company-dot" style="background: ${currentGroupBy === 'company' ? 'var(--accent-cyan)' : 'var(--accent-purple)'};"></span>
+          <span>${escapeHTML(item.name)}</span>
+        </div>
+      </td>
+      <td>
+        <span style="font-weight: 700; color: var(--accent-cyan); font-size: 1.1rem;">${item.total}</span>
+        <span style="color: var(--text-secondary); font-size: 0.85rem; margin-left: 0.25rem;">${item.total === 1 ? 'position' : 'positions'}</span>
+      </td>
+      <td>
+        <div style="display: flex; flex-wrap: wrap; align-items: center;">
+          ${statusBadges || '<span class="text-muted" style="font-size: 0.85rem; font-style: italic;">No active status</span>'}
+        </div>
+      </td>
+      <td class="actions-td">
+        <button class="btn btn-secondary btn-view-group-jobs" data-key="${escapeHTML(item.name)}" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-inline" style="color: var(--accent-cyan);">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          View Jobs
+        </button>
+      </td>
+    `;
+    
+    tr.querySelector('.btn-view-group-jobs').addEventListener('click', () => {
+      viewJobsForGroup(item.name);
+    });
+    
+    companiesContainer.appendChild(tr);
+  });
+}
+
+// Drill-down filters by company or source name and switches to applications view
+function viewJobsForGroup(keyValue) {
+  if (keyValue === 'Direct / Unknown') {
+    searchInput.value = '';
+    searchQuery = '';
+  } else {
+    searchInput.value = keyValue;
+    searchQuery = keyValue.toLowerCase();
+  }
+  
+  renderJobs();
+  switchTab('applications');
+}
+
